@@ -35,11 +35,15 @@ while sleep 1; do
       base=${label#$pin}
       [[ $base != $want ]] || continue
       stale=
-      # After Ctrl+Z out of attach, the title is the shell's, so it only names the session while Claude runs.
-      if [[ -n $pane && -r $seen_dir/$tab ]] && read -r seen < $seen_dir/$tab && [[ -n $seen && $seen != $want ]] &&
-        $herdr pane process-info --pane $pane |
-          jq -e 'any(.result.process_info.foreground_processes[]; .argv[0] // "" | test("claude"))' >/dev/null; then
-        stale=1
+      if [[ -n $pane ]]; then
+        fg=$($herdr pane process-info --pane $pane | jq -r '[.result.process_info.foreground_processes[].argv[0] // "" |
+          select(test("^(.*/)?-?(zsh|bash|sh|fish)$") | not)] | join(" ")')
+        # herdr reports the agent for ~25s after it exits, and after Ctrl+Z, while the title is already the shell's.
+        [[ -n $fg ]] || continue
+        # After Ctrl+Z out of attach, the title is the shell's, so it only names the session while Claude runs.
+        if [[ -r $seen_dir/$tab && $fg == *claude* ]] && read -r seen < $seen_dir/$tab && [[ -n $seen && $seen != $want ]]; then
+          stale=1
+        fi
       fi
       [[ -n $stale || $base == (tty|)<-> || $base == ${ours[$tab]-} ]] || continue
       $herdr tab rename $tab ${(M)label#$pin}$want >/dev/null && ours[$tab]=$want
