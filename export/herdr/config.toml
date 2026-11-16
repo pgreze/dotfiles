@@ -4,6 +4,7 @@ onboarding = false
 enabled = false
 
 [ui]
+show_agent_labels_on_pane_borders = true
 status_indicators = "symbols"
 prompt_new_workspace_name = true
 tab_bar_right = [
