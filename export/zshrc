@@ -26,6 +26,9 @@ plugins=(git brew golang macos python pip virtualenv autojump npm yarn alias-tip
 # autoenv: automaticly execs script on changing dir (.env file)
 # cp: cp with progression "cpv"
 
+# A [Y/n] update prompt eats the first character herdr types to start an agent in a new pane.
+zstyle ':omz:update' mode reminder
+
 source $ZSH/oh-my-zsh.sh
 
 ##         ##
