@@ -1,9 +1,7 @@
 ###
 ### Export configuration
 ###
-# Files in export/ symlink to ~/.<name>.
-# Folders in export/ recursively symlink their files into ~/.config/<name>
-# (leaving any untracked files at the target untouched).
+# To add a new folder, add it to the case switch in the main loop below.
 # All work happens in a subshell so functions, options, and vars never leak
 # into the caller's shell. Set DOTFILES to override ~/.my.
 (
@@ -50,10 +48,24 @@
     for item in export/*; do
         name="${item##*/}"
 
+        # Files: symlink as ~/.<name>
         if [ -f "$item" ]; then
             symlink "$item" "$HOME/.$name"
-        elif [ -d "$item" ]; then
-            recursive_symlink "$item" "$HOME/.config/$name"
+            continue
         fi
+
+        # Folders only from here on
+        [ -d "$item" ] || continue
+
+        case "$name" in
+            aerospace)  recursive_symlink "$item" "$HOME/.config/$name" ;;
+            borders)    recursive_symlink "$item" "$HOME/.config/$name" ;;
+            edamame)    recursive_symlink "$item" "$HOME/.config/$name" ;;
+            ghostty)    recursive_symlink "$item" "$HOME/.config/$name" ;;
+            herdr)      recursive_symlink "$item" "$HOME/.config/$name" ;;
+            helix)      recursive_symlink "$item" "$HOME/.config/$name" ;;
+            sketchybar) recursive_symlink "$item" "$HOME/.config/$name" ;;
+            *)          echo >&2 "ERROR: export/$name is missing a config" ;;
+        esac
     done
 )
