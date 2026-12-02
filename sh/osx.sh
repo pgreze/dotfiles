@@ -73,9 +73,6 @@ function osx_init {
 if [[ "$(uname)" == 'Darwin' ]]; then
     osx_init
 
-    # oh-my-zsh bubu alternative not asking before updating
-    alias bubu="brew update && brew outdated && brew upgrade --no-ask"
-
     # https://blog.akatz.org/fixing-macos-zsh-terminal-history-settings/
     # https://news.ycombinator.com/item?id=33186412
     alias history="history 1"
