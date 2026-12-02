@@ -11,6 +11,7 @@
     # Unique prefix for backup filenames in /tmp. Set once, used by all
     # handlers below (and inside recursive_symlink) via direct reference.
     prefix=$(date +%s)
+    os=$(uname)
     dotfiles="${DOTFILES:-$HOME/.my}"
     cd "$dotfiles" || { echo "Cannot cd to $dotfiles" >&2; exit 1; }
 
@@ -58,13 +59,15 @@
         [ -d "$item" ] || continue
 
         case "$name" in
-            aerospace)  recursive_symlink "$item" "$HOME/.config/$name" ;;
-            borders)    recursive_symlink "$item" "$HOME/.config/$name" ;;
+            # OSX only
+            aerospace)  [ "$os" = Darwin ] && recursive_symlink "$item" "$HOME/.config/$name" ;;
+            borders)    [ "$os" = Darwin ] && recursive_symlink "$item" "$HOME/.config/$name" ;;
+            sketchybar) [ "$os" = Darwin ] && recursive_symlink "$item" "$HOME/.config/$name" ;;
+            # All installs
             edamame)    recursive_symlink "$item" "$HOME/.config/$name" ;;
             ghostty)    recursive_symlink "$item" "$HOME/.config/$name" ;;
             herdr)      recursive_symlink "$item" "$HOME/.config/$name" ;;
             helix)      recursive_symlink "$item" "$HOME/.config/$name" ;;
-            sketchybar) recursive_symlink "$item" "$HOME/.config/$name" ;;
             *)          echo >&2 "ERROR: export/$name is missing a config" ;;
         esac
     done
