@@ -19,7 +19,7 @@ reap() {
   [[ -z $id ]] || print -r -- "$(date +%FT%T) $(claude stop $id 2>&1) ($title)"
 }
 
-while sleep 1; do
+while sleep 3; do
   snap=$($herdr pane list 2>/dev/null) || { seen=(); continue }
   panes=(${(f)"$(jq -r '.result.panes[].pane_id' <<< $snap)"})
   workspaces=(${(f)"$(jq -r '.result.panes[].workspace_id' <<< $snap)"})

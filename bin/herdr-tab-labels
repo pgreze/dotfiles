@@ -14,7 +14,7 @@ seen_dir=${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}/herdr-tab-title
 typeset -A ours  # tab id -> label this daemon set, so it keeps that label current
 pinned=()  # empty at start, so pins made while this daemon was down still apply
 
-while sleep 1; do
+while sleep 3; do
   now=(${(f)"$(jq -r '.[]' ~/.claude/jobs/pins.json 2>/dev/null)"})
   # Only changes apply, so herdr pins on job tabs survive until `claude agents` unpins them.
   if [[ $now != $pinned ]] && jobs=$(~/.my/bin/herdr-pin-tab --jobs 2>/dev/null); then
