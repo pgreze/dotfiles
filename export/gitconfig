@@ -60,5 +60,17 @@
 [commit]
 	gpgsign = true
 	verbose = true
+
+# Machine specific configuration, included last on purpose: git keeps the last
+# value read for a key, so anything set here wins over the defaults above (but
+# not over a repo's own .git/config). The file is optional, git ignores it when
+# it does not exist.
+#
+# This is where the per-account identities live: the repos are stored in
+# ~/git/<account>/<repo>, and each account keeps its own identity next to its
+# repos, in ~/git/<account>/.gitconfig:
+#
+#   [includeIf "gitdir:~/git/<account>/**"]
+#       path = ~/git/<account>/.gitconfig
 [include]
 	path = ~/.gitconfig.local
