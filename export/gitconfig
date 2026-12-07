@@ -1,7 +1,10 @@
+# No global identity: the identity of a repo comes from the account folder it
+# belongs to (~/git/<account>/.gitconfig, loaded by ~/.gitconfig.local), so a
+# repo without an account has no identity at all instead of silently using one.
+# "useConfigOnly" stops git from guessing one from the system (it would commit
+# as <user>@<hostname>).
 [user]
-	name = pgreze
-	email = pierrick.greze@gmail.com
-	signingkey = ~/.ssh/id_ed25519.pub
+	useConfigOnly = true
 [giggle]
 	main-window-maximized = false
 	main-window-geometry = 962x807+1600+0
@@ -58,7 +61,6 @@
 [gpg]
 	format = ssh
 [commit]
-	gpgsign = true
 	verbose = true
 
 # Machine specific configuration, included last on purpose: git keeps the last

@@ -104,6 +104,15 @@ identity (name, email, signing key):
 So the precedence is: repo `.git/config` > `~/.gitconfig.local` >
 `~/git/<account>/.gitconfig` > `~/.gitconfig` defaults.
 
+There is **no global identity**: `user.useConfigOnly = true` stops git from
+guessing one, so a repo that belongs to no account fails with *"Author identity
+unknown"* instead of committing with a random identity.
+
+Worktrees are covered without any extra rule: a linked worktree
+(`git worktree add`) keeps its git directory in `<repo>/.git/worktrees/<name>`,
+inside the account folder, so it inherits the identity of the account. A clone
+or a bare repo living in `~/git/worktrees` needs its own `includeIf` block.
+
 Add an account with `git-identity --init <account>`, then add the printed
 `includeIf` block to `~/.gitconfig.local`.
 
