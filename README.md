@@ -115,7 +115,8 @@ or a bare repo living in `~/git/worktrees` needs its own `includeIf` block.
 
 Every commit is signed (`commit.gpgsign = true`, `gpg.format = ssh`) and the
 signatures are verified against `~/.ssh/allowed_signers`, which lists the
-public key of each account:
+public key of each account. The setting is global, the file is machine
+specific:
 
 ```gitconfig
 [gpg "ssh"]
