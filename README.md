@@ -126,6 +126,14 @@ specific:
 So `git log --show-signature` reports a *Good* signature, and `%G?` returns
 `G`. A commit with no identity, or with a key that is not allowed, fails.
 
+The allowed signers file is generated from the identities of the accounts, so
+it always lists the key each account signs with:
+
+```bash
+git-allowed-signers          # regenerate ~/.ssh/allowed_signers
+git-allowed-signers --check  # exit 1 if the file is out of date
+```
+
 Add an account with `git-identity --init <account>`, then add the printed
 `includeIf` block to `~/.gitconfig.local`.
 

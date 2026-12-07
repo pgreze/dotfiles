@@ -47,6 +47,9 @@ gclone() { . $DOTFILES/bin/_gclone ; }
 # Show the git identity in effect (account, name, email, signing key)
 alias gi='git-identity'
 
+# Generate ~/.ssh/allowed_signers from the identities of the accounts
+alias gas='git-allowed-signers'
+
 # Autocompletion for separate binaries.
 alias grv="git review"
 _git_review() {

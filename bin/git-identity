@@ -61,6 +61,12 @@ init_account() {
 EOF
 
     echo "Created $file (adjust the email if needed)"
+
+    # Keep the list of the trusted signing keys in sync.
+    if command -v git-allowed-signers >/dev/null 2>&1; then
+        git-allowed-signers >/dev/null && echo "Updated ~/.ssh/allowed_signers"
+    fi
+
     echo
     echo "Add this to ~/.gitconfig.local:"
     echo
