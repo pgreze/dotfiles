@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+###
+### Show (or clean) the git identity in effect for a repository.
+###
+### Repos are stored in ~/git/<account>/<repo>:
+###   - ~/.gitconfig applies ~/git/<account>/.gitconfig with "includeIf"
+###   - ~/.gitconfig.local overrides it for this machine
+###   - a repo's own .git/config overrides everything
+###
+
+set -uo pipefail
+
+usage() {
+    cat <<'EOF'
+Show the git identity in effect for a repository and where each value comes from.
+
+Usage: git-identity [options] [repo-path]
+
+Options:
+  -a, --account   Only print the account folder (~/git/<account>) of the repo.
+  -c, --clean     Remove the repo local user.* overrides, so the account
+                  defaults apply again.
+  -i, --init      Create ~/git/<account>/.gitconfig for a new account, from
+                  the conventions, and print the "includeIf" block to add to
+                  ~/.gitconfig.
+  -h, --help      Show this help.
+EOF
+}
+
+# Create the identity file of a new account, following the conventions.
+init_account() {
+    local account="$1"
+    local dir="$HOME/git/$account"
+    local file="$dir/.gitconfig"
+
+    if [ ! -d "$dir" ]; then
+        echo "No such account folder: $dir" >&2
+        exit 1
+    fi
+    if [ -e "$file" ]; then
+        echo "Already exists: $file" >&2
+        exit 1
+    fi
+
+    local key="$HOME/.ssh/$account.pub"
+    [ -f "$key" ] || key="$HOME/.ssh/id_rsa.pub"
+
+    cat > "$file" <<EOF
+# Git identity for the repos stored in ~/git/$account/<repo>.
+#
+# Convention: name = account folder, email = <address of the account>,
+# signing key = the SSH key of the account.
+#
+# Included by ~/.gitconfig ("includeIf gitdir:~/git/$account/**"). Override
+# for this machine in ~/.gitconfig.local, or for a single repo in its
+# .git/config.
+[user]
+	name = $account
+	email = $account@proton.me
+	signingkey = $key
+EOF
+
+    echo "Created $file (adjust the email if needed)"
+    echo
+    echo "Add this to ~/.gitconfig.local:"
+    echo
+    echo "[includeIf \"gitdir:~$dir/**\"]"
+    echo "	path = $dir/.gitconfig"
+}
+
+repo_path=""
+mode="show"
+init_account_name=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -a|--account) mode="account" ;;
+        -c|--clean)   mode="clean" ;;
+        -i|--init)    mode="init"; shift; init_account_name="${1:-}" ;;
+        -h|--help)    usage; exit 0 ;;
+        -*)           usage >&2; exit 1 ;;
+        *)            repo_path="$1" ;;
+    esac
+    shift
+done
+
+if [ "$mode" = "init" ]; then
+    [ -n "$init_account_name" ] || { usage >&2; exit 1; }
+    init_account "$init_account_name"
+    exit 0
+fi
+
+[ -n "$repo_path" ] || repo_path="$PWD"
+
+git_dir=$(git -C "$repo_path" rev-parse --absolute-git-dir 2>/dev/null) || {
+    echo "Not a git repository: $repo_path" >&2
+    exit 1
+}
+
+# Account = the folder right after ~/git in the repository path.
+repo_root=$(git -C "$repo_path" rev-parse --show-toplevel 2>/dev/null)
+[ -n "$repo_root" ] || repo_root=$(cd "$git_dir/.." && pwd)
+account=$(printf '%s' "$repo_root" | sed -n "s|^$HOME/git/\([^/]*\)/.*$|\1|p")
+
+if [ "$mode" = "account" ]; then
+    [ -n "$account" ] || { echo "Not under ~/git: $repo_root" >&2; exit 1; }
+    echo "$account"
+    exit 0
+fi
+
+if [ "$mode" = "clean" ]; then
+    for key in user.name user.email user.signingkey; do
+        if git -C "$repo_path" config --local --get "$key" >/dev/null 2>&1; then
+            git -C "$repo_path" config --local --unset-all "$key"
+            echo "Removed local $key"
+        fi
+    done
+    exit 0
+fi
+
+echo "Repository: $repo_root"
+[ -n "$account" ] && echo "Account:    $account (~/git/$account)"
+echo
+for key in user.name user.email user.signingkey; do
+    printf '%-16s %s\n' "$key" "$(git -C "$repo_path" config --get "$key" || echo '<unset>')"
+done
+echo
+echo "Sources (last one wins):"
+git -C "$repo_path" config --list --show-origin 2>/dev/null \
+    | grep -E '(user\.(name|email|signingkey)|gpg\.format|commit\.gpgsign)' \
+    || echo "No identity configured"

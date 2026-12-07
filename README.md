@@ -85,6 +85,36 @@ sudo apt install -y bat exa autojump tree
 ```
 
 
+## Git identity per account
+
+Repos are stored in `~/git/<account>/<repo>`. The account folder drives the git
+identity (name, email, signing key):
+
+- Each account keeps its own identity next to its repos, in
+  `~/git/<account>/.gitconfig`, following the convention `name = <account>`,
+  `email = <account address>`, `signingkey = the SSH key of the account`.
+- `~/.gitconfig.local` (machine specific, not tracked by this repo) holds an
+  `includeIf` block per account, and is included **last** by `~/.gitconfig`:
+  ```gitconfig
+  [includeIf "gitdir:~/git/<account>/**"]
+      path = ~/git/<account>/.gitconfig
+  ```
+- A repo's own `.git/config` overrides everything.
+
+So the precedence is: repo `.git/config` > `~/.gitconfig.local` >
+`~/git/<account>/.gitconfig` > `~/.gitconfig` defaults.
+
+Add an account with `git-identity --init <account>`, then add the printed
+`includeIf` block to `~/.gitconfig.local`.
+
+```bash
+git-identity             # show the identity in effect and where it comes from
+git-identity --account   # print the account folder of the current repo
+git-identity --clean     # drop repo local user.* overrides
+git-identity --init <account>  # create the identity file of a new account
+```
+
+
 ## SSH keys
 
 After enabling *remote login* in *Sharing* preferences,

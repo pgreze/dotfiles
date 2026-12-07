@@ -44,6 +44,9 @@ git_diff_count() {
 
 gclone() { . $DOTFILES/bin/_gclone ; }
 
+# Show the git identity in effect (account, name, email, signing key)
+alias gi='git-identity'
+
 # Autocompletion for separate binaries.
 alias grv="git review"
 _git_review() {
