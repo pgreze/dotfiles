@@ -113,6 +113,18 @@ Worktrees are covered without any extra rule: a linked worktree
 inside the account folder, so it inherits the identity of the account. A clone
 or a bare repo living in `~/git/worktrees` needs its own `includeIf` block.
 
+Every commit is signed (`commit.gpgsign = true`, `gpg.format = ssh`) and the
+signatures are verified against `~/.ssh/allowed_signers`, which lists the
+public key of each account:
+
+```gitconfig
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers
+```
+
+So `git log --show-signature` reports a *Good* signature, and `%G?` returns
+`G`. A commit with no identity, or with a key that is not allowed, fails.
+
 Add an account with `git-identity --init <account>`, then add the printed
 `includeIf` block to `~/.gitconfig.local`.
 
