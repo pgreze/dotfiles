@@ -61,14 +61,7 @@ sudo ln -sf "$(which podman)" /usr/local/bin/docker
 
 https://endoflife.date/java
 ```bash
-# Recommended way
-curl -s "https://get.sdkman.io" | bash
-for i in gradle kotlin kscript; do sdk install $i;done
-sdk list java | grep -E '(tem|zulu)' | grep -E '(8|11|17)'
-sdk install java $version
-
-# With homebrew
-brew tap homebrew/cask-versions && brew install --cask temurin8 temurin11
+brew install openjdk
 ```
 
 Others:

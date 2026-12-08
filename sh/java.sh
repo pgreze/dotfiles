@@ -20,7 +20,11 @@ jdk() {
     java -version
 }
 
-# See ./sdkman.sh
+# Homebrew's openjdk is keg-only, so it is not on PATH by default.
+if [ -d /opt/homebrew/opt/openjdk ]; then
+    export JAVA_HOME="/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home"
+    export PATH="$JAVA_HOME/bin:$PATH"
+fi
 
 # https://www.jenv.be/
 if [ -d "$HOME/.jenv/bin" ]; then
